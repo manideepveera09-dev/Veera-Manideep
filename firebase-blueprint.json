@@ -1,0 +1,210 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Publicly visible non-PII user profile summary.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "department": { "type": "string", "maxLength": 80 },
+        "campusRole": { "type": "string", "enum": ["student", "faculty", "staff", "visitor"] },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "campusRole", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Strictly private PII isolated to the owner and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "preferredContact": { "type": "string", "enum": ["email", "sms", "in_app"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "preferredContact", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted admin role assignment document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "PublicItem": {
+      "title": "PublicItem",
+      "description": "Sanitized lost or found item report without private identifying answers or PII.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["lost", "found"] },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Electronics", "Wallets & IDs", "Keys & Access", "Bags & Sleeves", "Bottles & Gear", "Optics & Audio", "Other"] },
+        "publicDescription": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "locationArea": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "occurredAt": { "type": "string", "maxLength": 40 },
+        "imageUrl": { "type": "string", "maxLength": 400000 },
+        "status": { "type": "string", "enum": ["open", "matched", "verifying", "recovered", "closed"] },
+        "aiSummary": { "type": "string", "maxLength": 600 },
+        "aiTags": { "type": "array", "description": "Up to 10 vision/intake tags" },
+        "aiColors": { "type": "array", "description": "Up to 6 dominant colors" },
+        "aiBrand": { "type": "string", "maxLength": 60 },
+        "verificationQuestions": { "type": "array", "description": "Public question prompts only (1-4)" },
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterDisplayName": { "type": "string", "maxLength": 80 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "type", "title", "category", "publicDescription", "locationArea", "occurredAt", "status", "reporterId", "reporterDisplayName", "isPublic", "createdAt", "updatedAt"]
+    },
+    "ItemSecret": {
+      "title": "ItemSecret",
+      "description": "Private ownership verification answers and identifying markers visible only to reporter or admin.",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "privateDetails": { "type": "string", "maxLength": 1200 },
+        "expectedAnswers": { "type": "array", "description": "Secret expected answers (1-5)" },
+        "serialOrIdentifier": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemId", "reporterId", "privateDetails", "expectedAnswers", "createdAt", "updatedAt"]
+    },
+    "ItemMatch": {
+      "title": "ItemMatch",
+      "description": "AI-scored candidate match between a lost item and a found item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lostItemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foundItemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lostReporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foundReporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "overallScore": { "type": "number" },
+        "visualScore": { "type": "number" },
+        "descriptionScore": { "type": "number" },
+        "locationScore": { "type": "number" },
+        "timeScore": { "type": "number" },
+        "explanation": { "type": "string", "maxLength": 1000 },
+        "factors": { "type": "array", "description": "Contributing match factors" },
+        "status": { "type": "string", "enum": ["suggested", "claim_pending", "verified", "admin_review", "dismissed", "recovered"] },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "lostItemId", "foundItemId", "lostReporterId", "foundReporterId", "overallScore", "visualScore", "descriptionScore", "locationScore", "timeScore", "explanation", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "VerificationClaim": {
+      "title": "VerificationClaim",
+      "description": "Ownership verification challenge and AI/admin verdict.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "claimantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "claimantName": { "type": "string", "maxLength": 80 },
+        "itemReporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submittedAnswers": { "type": "array", "description": "Claimant answers (1-5)" },
+        "verificationScore": { "type": "number" },
+        "aiDecision": { "type": "string", "enum": ["pending", "verified", "uncertain_admin_review", "rejected"] },
+        "aiReasoning": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending_ai", "needs_admin_review", "authorized", "rejected", "recovered"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "matchId", "itemId", "claimantId", "claimantName", "itemReporterId", "submittedAnswers", "verificationScore", "aiDecision", "status", "createdAt", "updatedAt"]
+    },
+    "RecoveryRecord": {
+      "title": "RecoveryRecord",
+      "description": "Post-verification handover coordination and recovery status tracker.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "claimId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemTitle": { "type": "string", "maxLength": 120 },
+        "claimantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "finderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handoverCode": { "type": "string", "maxLength": 16 },
+        "pickupLocation": { "type": "string", "maxLength": 160 },
+        "pickupWindow": { "type": "string", "maxLength": 100 },
+        "stage": { "type": "string", "enum": ["authorized", "pickup_scheduled", "handover_confirmed", "recovered"] },
+        "agentNotes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "claimId", "matchId", "itemId", "itemTitle", "claimantId", "finderId", "handoverCode", "pickupLocation", "pickupWindow", "stage", "createdAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Automated privacy-safe notification generated by Notification Agent.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentName": { "type": "string", "maxLength": 40 },
+        "category": { "type": "string", "enum": ["match_found", "verification_update", "admin_review", "recovery_update"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 500 },
+        "relatedId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientUid", "senderUid", "agentName", "category", "title", "message", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/public/profile": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Non-PII public user profile."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Private user PII (email, phone, contact preference)."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted admin role assignments."
+    },
+    "/items/{itemId}": {
+      "schema": { "$ref": "#/entities/PublicItem" },
+      "description": "Public sanitized lost & found item reports."
+    },
+    "/item_secrets/{itemId}": {
+      "schema": { "$ref": "#/entities/ItemSecret" },
+      "description": "Private verification answers & identifying details isolated from public listings."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/ItemMatch" },
+      "description": "AI match scores and factor breakdowns between lost and found items."
+    },
+    "/claims/{claimId}": {
+      "schema": { "$ref": "#/entities/VerificationClaim" },
+      "description": "Ownership verification claims and admin review states."
+    },
+    "/recoveries/{recoveryId}": {
+      "schema": { "$ref": "#/entities/RecoveryRecord" },
+      "description": "Authorized recovery handovers and pickup coordination."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "User-scoped notifications from Notification Agent."
+    }
+  }
+}

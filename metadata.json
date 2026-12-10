@@ -1,0 +1,6 @@
+{
+  "name": "FINDIT AI",
+  "description": "Multi-agent AI-powered Lost & Found platform connecting lost reports with found items through vision analysis, confidence scoring, private verification, and guided recovery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
